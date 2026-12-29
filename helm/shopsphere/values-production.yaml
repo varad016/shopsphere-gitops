@@ -1,0 +1,22 @@
+global:
+  imageRegistry: "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com"
+  imageTag: "REPLACE_WITH_CI_IMAGE_TAG"
+
+externalSecrets:
+  enabled: true
+
+catalog:
+  seed:
+    enabled: false
+
+inventory:
+  seed:
+    enabled: false
+
+order:
+  config:
+    SQS_QUEUE_URL: "REPLACE_WITH_SQS_QUEUE_URL"
+
+notificationWorker:
+  config:
+    SQS_QUEUE_URL: "REPLACE_WITH_SQS_QUEUE_URL"

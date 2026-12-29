@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: order
+spec:
+  replicas: {{ .Values.order.replicaCount }}
+  selector:
+    matchLabels:
+      app: order
+  template:
+    metadata:
+      labels:
+        app: order
+    spec:
+      serviceAccountName: {{ .Values.order.serviceAccount.name }}
+      containers:
+        - name: order
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.order.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.order.containerPort }}
+
+          envFrom:
+            - configMapRef:
+                name: order-config
+            - secretRef:
+                name: order-secret
+
+          resources:
+            {{- toYaml .Values.order.resources | nindent 12 }}
+
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.order.probes.readiness.path }}
+              port: {{ .Values.order.containerPort }}
+            initialDelaySeconds: {{ .Values.order.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.order.probes.readiness.periodSeconds }}
+
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.order.probes.liveness.path }}
+              port: {{ .Values.order.containerPort }}
+            initialDelaySeconds: {{ .Values.order.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.order.probes.liveness.periodSeconds }}

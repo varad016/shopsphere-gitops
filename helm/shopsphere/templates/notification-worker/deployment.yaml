@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: notification
+spec:
+  replicas: {{ .Values.notificationWorker.replicaCount }}
+  selector:
+    matchLabels:
+      app: notification
+  template:
+    metadata:
+      labels:
+        app: notification
+    spec:
+      serviceAccountName: {{ .Values.notificationWorker.serviceAccount.name }}
+      containers:
+        - name: notification
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.notificationWorker.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.notificationWorker.containerPort }}
+
+          envFrom:
+            - configMapRef:
+                name: notification-config
+            - secretRef:
+                name: notification-secret
+
+          resources:
+            {{- toYaml .Values.notificationWorker.resources | nindent 12 }}
+
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.notificationWorker.probes.readiness.path }}
+              port: {{ .Values.notificationWorker.containerPort }}
+            initialDelaySeconds: {{ .Values.notificationWorker.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.notificationWorker.probes.readiness.periodSeconds }}
+
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.notificationWorker.probes.liveness.path }}
+              port: {{ .Values.notificationWorker.containerPort }}
+            initialDelaySeconds: {{ .Values.notificationWorker.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.notificationWorker.probes.liveness.periodSeconds }}

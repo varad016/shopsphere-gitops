@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: inventory
+spec:
+  replicas: {{ .Values.inventory.replicaCount }}
+  selector:
+    matchLabels:
+      app: inventory
+  template:
+    metadata:
+      labels:
+        app: inventory
+    spec:
+      containers:
+        - name: inventory
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.inventory.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.inventory.containerPort }}
+
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+            - secretRef:
+                name: inventory-secret
+
+          resources:
+            {{- toYaml .Values.inventory.resources | nindent 12 }}
+
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.inventory.probes.readiness.path }}
+              port: {{ .Values.inventory.containerPort }}
+            initialDelaySeconds: {{ .Values.inventory.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.inventory.probes.readiness.periodSeconds }}
+
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.inventory.probes.liveness.path }}
+              port: {{ .Values.inventory.containerPort }}
+            initialDelaySeconds: {{ .Values.inventory.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.inventory.probes.liveness.periodSeconds }}

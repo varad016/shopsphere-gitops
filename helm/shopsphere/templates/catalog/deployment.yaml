@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: catalog
+spec:
+  replicas: {{ .Values.catalog.replicaCount }}
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: catalog
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.catalog.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.catalog.containerPort }}
+
+          envFrom:
+            - configMapRef:
+                name: catalog-config
+            - secretRef:
+                name: catalog-secret
+
+          resources:
+            {{- toYaml .Values.catalog.resources | nindent 12 }}
+
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.catalog.probes.readiness.path }}
+              port: {{ .Values.catalog.containerPort }}
+            initialDelaySeconds: {{ .Values.catalog.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.catalog.probes.readiness.periodSeconds }}
+
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.catalog.probes.liveness.path }}
+              port: {{ .Values.catalog.containerPort }}
+            initialDelaySeconds: {{ .Values.catalog.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.catalog.probes.liveness.periodSeconds }}

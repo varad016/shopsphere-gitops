@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: order-migration
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: order-migration
+
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "-2"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+
+spec:
+  backoffLimit: {{ .Values.order.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.order.migration.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app: order-migration
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: order-migration
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.order.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+
+          command: ["alembic", "upgrade", "head"]
+
+          envFrom:
+            - configMapRef:
+                name: order-config
+            - secretRef:
+                name: order-secret
+
+          resources:
+            {{- toYaml .Values.order.resources | nindent 12 }}

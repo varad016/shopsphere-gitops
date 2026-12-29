@@ -1,0 +1,39 @@
+{{- if .Values.inventory.seed.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: inventory-seed
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: inventory-seed
+
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+
+spec:
+  backoffLimit: {{ .Values.inventory.seed.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.inventory.seed.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app: inventory-seed
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: inventory-seed
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.inventory.image.repository }}:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+
+          command: ["python", "-m", "app.seed"]
+
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+            - secretRef:
+                name: inventory-secret
+
+          resources:
+            {{- toYaml .Values.inventory.resources | nindent 12 }}
+{{- end }}
