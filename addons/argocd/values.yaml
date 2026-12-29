@@ -1,0 +1,47 @@
+server:
+  service:
+    type: ClusterIP
+
+configs:
+  cm:
+    resource.customizations.health.external-secrets.io_SecretStore: |
+      local hs = {}
+      hs.status = "Progressing"
+      hs.message = "Waiting for SecretStore readiness"
+
+      if obj.status ~= nil and obj.status.conditions ~= nil then
+        for _, condition in ipairs(obj.status.conditions) do
+          if condition.type == "Ready" then
+            if condition.status == "True" then
+              hs.status = "Healthy"
+            elseif condition.status == "False" then
+              hs.status = "Degraded"
+            end
+            hs.message = condition.message or hs.message
+            return hs
+          end
+        end
+      end
+
+      return hs
+
+    resource.customizations.health.external-secrets.io_ExternalSecret: |
+      local hs = {}
+      hs.status = "Progressing"
+      hs.message = "Waiting for secret synchronization"
+
+      if obj.status ~= nil and obj.status.conditions ~= nil then
+        for _, condition in ipairs(obj.status.conditions) do
+          if condition.type == "Ready" then
+            if condition.status == "True" then
+              hs.status = "Healthy"
+            elseif condition.status == "False" then
+              hs.status = "Degraded"
+            end
+            hs.message = condition.message or hs.message
+            return hs
+          end
+        end
+      end
+
+      return hs
