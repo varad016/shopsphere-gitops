@@ -1,0 +1,9 @@
+clusterName: shopsphere-eks
+
+region: ap-south-1
+
+replicaCount: 2
+
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
