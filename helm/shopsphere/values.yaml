@@ -263,3 +263,8 @@ externalSecrets:
     notification: shopsphere/notification
     shared: shopsphere/shared
     catalogSeed: shopsphere/catalog-seed
+
+monitoring:
+  enabled: false
+  releaseName: monitoring
+  interval: 30s
