@@ -10,6 +10,7 @@ spec:
   selector:
     app: inventory
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: {{ .Values.inventory.service.port }}
       targetPort: {{ .Values.inventory.containerPort }}
