@@ -6,17 +6,27 @@ externalSecrets:
   enabled: true
 
 catalog:
+  config:
+    DB_POOL_SIZE: "5"
+    DB_MAX_OVERFLOW: "3"
   seed:
     enabled: false
 
 inventory:
+  config:
+    DB_POOL_SIZE: "5"
+    DB_MAX_OVERFLOW: "3"
   seed:
     enabled: false
 
 order:
   config:
+    DB_POOL_SIZE: "5"
+    DB_MAX_OVERFLOW: "3"
     SQS_QUEUE_URL: "REPLACE_WITH_SQS_QUEUE_URL"
 
 notificationWorker:
   config:
+    DB_POOL_SIZE: "3"
+    DB_MAX_OVERFLOW: "2"
     SQS_QUEUE_URL: "REPLACE_WITH_SQS_QUEUE_URL"
