@@ -1,0 +1,25 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shopsphere-servicemonitor
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: {{ .Values.monitoring.releaseName | quote }}
+spec:
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - catalog
+          - order
+          - inventory
+          - notification
+
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.monitoring.interval | quote }}
+      scrapeTimeout: 10s
+{{- end }}
