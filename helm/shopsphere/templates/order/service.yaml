@@ -10,6 +10,7 @@ spec:
   selector:
     app: order
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: {{ .Values.order.service.port }}
       targetPort: {{ .Values.order.containerPort }}
