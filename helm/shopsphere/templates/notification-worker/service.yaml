@@ -10,6 +10,7 @@ spec:
   selector:
     app: notification
   ports:
-    - protocol: TCP
+    - name: http 
+      protocol: TCP
       port: {{ .Values.notificationWorker.service.port }}
       targetPort: {{ .Values.notificationWorker.containerPort }}
